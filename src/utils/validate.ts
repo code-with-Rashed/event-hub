@@ -4,8 +4,7 @@ import z from "zod";
 const validate = (
   schema: z.ZodType,
   payload: z.infer<typeof schema>,
-): { success: boolean; errors: object } => {
-    
+): { success: boolean; data: z.infer<typeof schema>; errors: object } => {
   const parsedData = schema.safeParse(payload);
 
   const errors = [];
@@ -18,7 +17,7 @@ const validate = (
     }
   }
 
-  return { success: parsedData.success, errors };
+  return { success: parsedData.success, data: parsedData.data, errors };
 };
 
 export default validate;
