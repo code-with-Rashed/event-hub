@@ -1,6 +1,6 @@
 import z from "zod";
 
-// validate function that takes a Zod schema and a payload, and returns an object indicating whether the validation was successful and any errors encountered during validation.
+// validate function that takes a Zod schema and a payload, and returns an object indicating whether the validation was successful, parsed data and any errors encountered during validation.
 const validate = (
   schema: z.ZodType,
   payload: z.infer<typeof schema>,
@@ -10,10 +10,16 @@ const validate = (
   const errors = [];
 
   if (!parsedData.success) {
-    for (const [key, value] of Object.entries(
-      z.flattenError(parsedData.error).fieldErrors,
-    ) as [string, string[]][]) {
+    const zodErrors = z.flattenError(parsedData.error);
+    for (const [key, value] of Object.entries(zodErrors.fieldErrors) as [
+      string,
+      string[],
+    ][]) {
       errors.push({ field: key, message: value[0] });
+    }
+
+    if (zodErrors.formErrors.length > 0) {
+      zodErrors.formErrors.forEach((message) => errors.push({ message }));
     }
   }
 
