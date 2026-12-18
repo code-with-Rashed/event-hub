@@ -1,10 +1,14 @@
 import type { Request, Response } from "express";
-import { validateEventId, validateEventInput } from "./validate.event.input";
+import {
+  validateEventId,
+  validateEventInput,
+  validateOptionalEventInput,
+} from "./validate.event.input";
 import AppError from "../../utils/AppError";
 import successResponse from "../../utils/AppResponse";
 import { eventService } from "./event.service";
 import type { JwtPayload } from "jsonwebtoken";
-import type { IEvent } from "./event.interface";
+import type { IEvent, IOptionalEvent } from "./event.interface";
 
 const createEvent = async (req: Request, res: Response) => {
   const { success, data, errors } = validateEventInput(req.body);
@@ -53,8 +57,41 @@ const getEvent = async (req: Request, res: Response) => {
   successResponse(res, 200, "Event retrieved successfully", event);
 };
 
+const editEvent = async (req: Request, res: Response) => {
+  // verify event id type with zod
+  const { id } = req.params;
+  const { success, data, errors } = validateEventId(id);
+
+  if (!success) {
+    throw new AppError(400, "invalid id", errors);
+  }
+  const { id: eventId } = data;
+
+  // sanitize optional event body data type and ensure at least one field exists.
+  const {
+    success: validationSuccess,
+    data: validateData,
+    errors: validationErrors,
+  } = validateOptionalEventInput(req.body);
+
+  if (!validationSuccess) {
+    throw new AppError(400, "validation failure", validationErrors);
+  }
+
+  const { id: loggedInUserId } = req.user as JwtPayload;
+
+  const updateEvent = await eventService.editEvent(
+    eventId,
+    loggedInUserId,
+    validateData as IOptionalEvent,
+  );
+
+  successResponse(res, 200, "Event updated successfully", updateEvent);
+};
+
 export const eventController = {
   createEvent,
   getEvents,
   getEvent,
+  editEvent,
 };

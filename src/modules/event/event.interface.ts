@@ -12,3 +12,10 @@ export interface IEventPayload extends IEvent {
   available_seats: number;
   organizer_id: number;
 }
+
+export interface IOptionalEvent extends Partial<IEvent> {}
+
+export interface IOptionalEventPayload extends Partial<IOptionalEvent> {
+  available_seats?: number;
+  organizer_id: number;
+}
