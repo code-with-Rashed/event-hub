@@ -13,3 +13,9 @@ export const validateBookingInput = (
     booking,
   );
 };
+
+export const validateBookingId = (
+  id: any,
+): { success: boolean; data: z.infer<typeof id>; errors: object } => {
+  return validate(z.object({ id: z.coerce.number().positive() }), { id });
+};

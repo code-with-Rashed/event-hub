@@ -49,7 +49,40 @@ const getUserOwnedBookings = async (userId: number) => {
   return usersBookings;
 };
 
+const cancelUserOwnedBooking = async (
+  bookingId: number,
+  loggedinUserId: number,
+) => {
+  const { event_id, attendee_id, tickets_booked, status } =
+    await bookingRepository.getBooking(bookingId);
+
+  if (attendee_id !== loggedinUserId) {
+    throw new AppError(403, "booking belongs to another user");
+  }
+
+  if (status === "cancelled") {
+    throw new AppError(409, "already cancelled");
+  }
+
+  const { date, available_seats } = await bookingRepository.getEvent(event_id);
+
+  const eventDate = new Date(date);
+  const todayDate = new Date();
+
+  if (todayDate > eventDate) {
+    throw new AppError(400, "event already passed");
+  }
+
+  const availableSeats = available_seats + tickets_booked;
+
+  // TODO: In future I will add rollback and locking feature
+  const cancelledBooking = await bookingRepository.bookingCancelled(bookingId);
+  await bookingRepository.updateAvailableEventSeat(event_id, availableSeats);
+  return cancelledBooking;
+};
+
 export const bookingService = {
   makeNewBooking,
   getUserOwnedBookings,
+  cancelUserOwnedBooking,
 };

@@ -46,8 +46,24 @@ const fetchUserBookings = async (userId: number) => {
     WHERE b.attendee_id = $1 ORDER BY b.created_at DESC`,
     [userId],
   );
-  console.log(userId);
+
   return query.rows;
+};
+
+const getBooking = async (id: number) => {
+  const query = await db.query(`SELECT * FROM bookings WHERE id = $1`, [id]);
+  if (query.rowCount === 0) {
+    throw new AppError(404, "booking not found");
+  }
+  return query.rows[0];
+};
+
+const bookingCancelled = async (id: number) => {
+  const query = await db.query(
+    `UPDATE bookings SET status = 'cancelled' , updated_at = NOW() WHERE id = $1 RETURNING *`,
+    [id],
+  );
+  return query.rows[0];
 };
 
 export const bookingRepository = {
@@ -55,4 +71,6 @@ export const bookingRepository = {
   updateAvailableEventSeat,
   insertBooking,
   fetchUserBookings,
+  getBooking,
+  bookingCancelled,
 };

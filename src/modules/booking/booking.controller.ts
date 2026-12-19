@@ -1,5 +1,8 @@
 import type { Request, Response } from "express";
-import { validateBookingInput } from "./validate.booking.input";
+import {
+  validateBookingId,
+  validateBookingInput,
+} from "./validate.booking.input";
 import AppError from "../../utils/AppError";
 import { bookingService } from "./booking.service";
 import type { IBooking } from "./booking.interface";
@@ -27,7 +30,31 @@ const getBookings = async (req: Request, res: Response) => {
   successResponse(res, 200, "Bookings retrieved successfully", usersBooking);
 };
 
+const cancelBooking = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { success, data, errors } = validateBookingId(id);
+
+  if (!success) {
+    throw new AppError(400, "invalid id", errors);
+  }
+  const { id: bookingId } = data;
+  const { id: loggedinUserId } = req.user as JwtPayload;
+
+  const cancelledBookingResponse = await bookingService.cancelUserOwnedBooking(
+    bookingId,
+    loggedinUserId,
+  );
+
+  successResponse(
+    res,
+    200,
+    "Booking cancelled successfully",
+    cancelledBookingResponse,
+  );
+};
+
 export const bookingController = {
   createBooking,
   getBookings,
+  cancelBooking,
 };
