@@ -5,5 +5,6 @@ import auth from "../../middleware/auth";
 const route = Router();
 
 route.post("/", auth("attendee", "organizer"), bookingController.createBooking);
+route.get("/", auth("attendee", "organizer"), bookingController.getBookings);
 
 export const bookingRouter = route;

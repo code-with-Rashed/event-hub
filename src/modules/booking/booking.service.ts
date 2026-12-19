@@ -44,6 +44,12 @@ const makeNewBooking = async (booking: IBooking, loggedInUserId: number) => {
   return makeBooking;
 };
 
+const getUserOwnedBookings = async (userId: number) => {
+  const usersBookings = await bookingRepository.fetchUserBookings(userId);
+  return usersBookings;
+};
+
 export const bookingService = {
   makeNewBooking,
+  getUserOwnedBookings,
 };

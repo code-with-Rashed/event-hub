@@ -31,8 +31,28 @@ const insertBooking = async (bookingPayload: IBookingPayload) => {
   return query.rows[0];
 };
 
+const fetchUserBookings = async (userId: number) => {
+  const query = await db.query(
+    `SELECT 
+    b.id, b.tickets_booked, b.total_price, b.status, b.created_at,
+    json_build_object(
+        'id', e.id,
+        'title', e.title,
+        'date', e.date,
+        'location', e.location
+    ) AS event 
+    FROM bookings AS b 
+    JOIN events AS e ON e.id = b.event_id 
+    WHERE b.attendee_id = $1 ORDER BY b.created_at DESC`,
+    [userId],
+  );
+  console.log(userId);
+  return query.rows;
+};
+
 export const bookingRepository = {
   getEvent,
   updateAvailableEventSeat,
   insertBooking,
+  fetchUserBookings,
 };

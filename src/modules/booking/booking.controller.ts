@@ -21,6 +21,13 @@ const createBooking = async (req: Request, res: Response) => {
   successResponse(res, 201, "Tickets booked successfully", booking);
 };
 
+const getBookings = async (req: Request, res: Response) => {
+  const { id } = req.user as JwtPayload;
+  const usersBooking = await bookingService.getUserOwnedBookings(id);
+  successResponse(res, 200, "Bookings retrieved successfully", usersBooking);
+};
+
 export const bookingController = {
   createBooking,
+  getBookings,
 };
