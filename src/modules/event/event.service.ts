@@ -67,9 +67,30 @@ const editEvent = async (
   return responseUpdatedEvent;
 };
 
+const deleteEvent = async (eventId: number, organizerId: number) => {
+  // check event exist ? then get response
+  const { organizer_id } = await eventRepository.fetchEvent(eventId);
+  // check event ownership before delete the event
+  if (organizer_id !== organizerId) {
+    throw new AppError(401, "not the owner");
+  }
+
+  // get specific total number of confirmed event booking
+  const totalBookedEvent =
+    await eventRepository.getTotalConfirmedEventBooking(eventId);
+
+  // check event have any confirmed booking
+  if (totalBookedEvent) {
+    throw new AppError(400, "event has confirmed bookings");
+  }
+
+  await eventRepository.deleteEvent(eventId);
+};
+
 export const eventService = {
   createNewEvent,
   getEvents,
   getEvent,
   editEvent,
+  deleteEvent,
 };

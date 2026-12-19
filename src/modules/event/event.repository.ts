@@ -129,6 +129,10 @@ const updateEvent = async (id: number, payload: IOptionalEventPayload) => {
   return query.rows[0];
 };
 
+const deleteEvent = async (id: number) => {
+  await db.query(`DELETE FROM events WHERE id = $1`, [id]);
+};
+
 export const eventRepository = {
   insertEvent,
   getAllEvents,
@@ -137,4 +141,5 @@ export const eventRepository = {
   fetchEvent,
   getTotalConfirmedEventBooking,
   updateEvent,
+  deleteEvent,
 };

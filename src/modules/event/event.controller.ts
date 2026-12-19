@@ -89,9 +89,24 @@ const editEvent = async (req: Request, res: Response) => {
   successResponse(res, 200, "Event updated successfully", updateEvent);
 };
 
+const deleteEvent = async (req: Request, res: Response) => {
+  const { id } = req.params;
+  const { success, data, errors } = validateEventId(id);
+
+  if (!success) {
+    throw new AppError(400, "invalid id", errors);
+  }
+  const { id: eventId } = data;
+  const { id: loggedinUserId } = req.user as JwtPayload;
+
+  await eventService.deleteEvent(eventId, loggedinUserId);
+  successResponse(res, 200, "Event deleted successfully", null);
+};
+
 export const eventController = {
   createEvent,
   getEvents,
   getEvent,
   editEvent,
+  deleteEvent,
 };

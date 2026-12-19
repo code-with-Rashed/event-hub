@@ -3,7 +3,7 @@ const successResponse = (
   res: Response,
   statusCode: number,
   message: string,
-  data: object,
+  data: object | null,
 ) => {
   return res.status(statusCode).json({ success: true, message, data });
 };
