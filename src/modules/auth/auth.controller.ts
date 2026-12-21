@@ -3,40 +3,26 @@ import AppError from "../../utils/AppError";
 import successResponse from "../../utils/AppResponse";
 import { validateLoginInput, validateSignupInput } from "./validateAuthInput";
 import { authService } from "./auth.service";
+import type { ILoginPayload, ISignupPayload } from "./auth.interface";
 
 const signup = async (req: Request, res: Response) => {
-  const { name, email, password, role } = req.body;
-
-  const { success, errors } = validateSignupInput({
-    name,
-    email,
-    password,
-    role,
-  });
-
+  const { success, data, errors } = validateSignupInput(req.body);
   if (!success) {
     throw new AppError(400, "validation failure", errors);
   }
 
-  const signupUser = await authService.signupUser({
-    name,
-    email,
-    password,
-    role,
-  });
+  const signupUser = await authService.signupUser(data as ISignupPayload);
   successResponse(res, 201, "User registered successfully", signupUser);
 };
 
 const login = async (req: Request, res: Response) => {
-  const { email, password } = req.body;
-
-  const { success, errors } = validateLoginInput({ email, password });
+  const { success, data, errors } = validateLoginInput(req.body);
 
   if (!success) {
     throw new AppError(400, "validation failure", errors);
   }
 
-  const loginUser = await authService.loginUser({ email, password });
+  const loginUser = await authService.loginUser(data as ILoginPayload);
 
   successResponse(res, 200, "Login successful", loginUser);
 };

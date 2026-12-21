@@ -5,7 +5,7 @@ import validate from "../../utils/validate";
 // validate signup input with zod
 export const validateSignupInput = (
   payload: ISignupPayload,
-): { success: boolean; errors: object } => {
+): { success: boolean; data: z.infer<typeof payload>; errors: object } => {
   return validate(
     z.object({
       name: z.string().trim().min(1),
@@ -20,7 +20,7 @@ export const validateSignupInput = (
 // validate login input with zod
 export const validateLoginInput = (
   payload: ILoginPayload,
-): { success: boolean; errors: object } => {
+): { success: boolean; data: z.infer<typeof payload>; errors: object } => {
   return validate(
     z.object({
       email: z.email().trim(),
