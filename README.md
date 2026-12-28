@@ -6,7 +6,7 @@ reservations, seat availability, and role-based event organization.
 ## Project Links
 
 - **GitHub Repository:** https://github.com/code-with-Rashed/event-hub
-- **Live API Base URL:** https://event-hub-nine-zeta.vercel.app
+- **Live API Base URL:** https://event-hub-three-umber.vercel.app
 - **Assignment Specification:**
   https://github.com/Apollo-Level2-Web-Dev/B8A2/blob/main/README.md
 
@@ -130,7 +130,7 @@ An `.env.example` file is included in the repository.
 **Base URL**
 
 ```text
-https://event-hub-nine-zeta.vercel.app
+https://event-hub-three-umber.vercel.app
 ```
 
 All routes below are relative to this base URL. Protected routes require
