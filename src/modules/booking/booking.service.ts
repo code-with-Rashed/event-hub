@@ -20,7 +20,7 @@ const makeNewBooking = async (booking: IBooking, loggedInUserId: number) => {
   }
 
   if (!(available_seats >= tickets_booked)) {
-    throw new AppError(400, "insufficient seats");
+    throw new AppError(400, "Insufficient available seats for this event");
   }
 
   const remainingAvailableSeats = available_seats - tickets_booked;
